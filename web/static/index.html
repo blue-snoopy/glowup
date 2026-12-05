@@ -89,7 +89,7 @@ const post = (path, body) => api(path, {method:"POST", headers:{"Content-Type":"
 let ST = null, sel = new Set(), running = false;
 
 /* ---------- where / versions ---------- */
-const where = a => `${esc(a.guest)} · ${a.kind === "lxc" ? "LXC" : "VM"} ${a.id} · ${esc(a.host)}`;
+const where = a => `${esc(a.guest)} · ${a.kind === "lxc" ? "LXC" : "VM"} ${a.id} · ${esc(a.node || a.host)}`;
 const verOf = s => s.version && s.new_version && s.version !== s.new_version ? `${esc(s.version)} → <b>${esc(s.new_version)}</b>` : s.new_version ? `new build of ${esc(s.new_version)}` : "new image";
 function tags(a) {
   return (a.major ? `<span class="tag t-major" title="The first version number goes up: read the release notes">MAJOR</span>` : "") +

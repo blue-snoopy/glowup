@@ -21,7 +21,7 @@ Settings: $GLOWUP_CONFIG (default ~/.config/glowup/config.toml). See config.exam
 import concurrent.futures as cf
 import json, os, re, shlex, subprocess, sys, time, tomllib
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 
 # ---------------------------------------------------------------- settings
 CONFIG = os.path.expanduser(os.environ.get("GLOWUP_CONFIG", "~/.config/glowup/config.toml"))
