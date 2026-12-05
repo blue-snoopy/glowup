@@ -1,0 +1,14 @@
+services:
+  glowup:
+    image: ghcr.io/blue-snoopy/glowup:latest
+    container_name: glowup
+    volumes:
+      - ./config:/config      # settings, SSH key, history
+    ports:
+      - 8114:8114
+    environment:
+      - TZ=America/New_York   # your time zone, for history times and snapshot names
+      # Set a login, or put Glow Up behind a reverse proxy that has one. It can restart your containers.
+      - GLOWUP_USERNAME=admin
+      - GLOWUP_PASSWORD=change-me
+    restart: unless-stopped

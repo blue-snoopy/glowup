@@ -1,0 +1,44 @@
+# Glow Up settings. Copy to config/config.toml (container) or ~/.config/glowup/config.toml (command line).
+# Changes apply without a restart.
+
+[proxmox]
+# Proxmox nodes to scan, as ssh hosts (name or IP). In a cluster one node is enough: Glow Up finds the others.
+hosts = ["192.168.1.10"]
+discover_cluster = true
+
+[ssh]
+user = "root"            # Glow Up needs root on the Proxmox hosts (pct exec, zfs snapshot/rollback)
+# key = "~/.ssh/id_ed25519"   # command line only; the container uses /config/ssh/id_ed25519 (created for you)
+
+# VMs that run Docker Compose. Glow Up reaches the apps over ssh and snapshots the VM's disk on its host.
+# Only single-disk VMs on ZFS storage can be upgraded.
+# [[vm]]
+# ssh = "root@192.168.1.20"      # other port: "ssh://user@192.168.1.20:2222"
+# vmid = 100
+# name = "docker-vm"              # optional label
+
+[apps]
+# Protected apps are never part of "Upgrade routine" and ask for an extra confirmation.
+# Apps with a database image (see database_images) are always protected.
+# This list replaces the default, which is:
+# protected = ["nextcloud", "immich", "paperless", "vaultwarden", "pihole", "adguardhome", "unbound",
+#              "caddy", "traefik", "nginx-proxy-manager", "authelia", "authentik", "tinyauth",
+#              "homeassistant", "home-assistant"]
+# Compose projects to ignore completely:
+# skip = ["watchtower"]
+# database_images = ["postgres", "mariadb", "mysql", "redis", "valkey", "mongo", "couchdb", "meilisearch", "pgvecto"]
+
+[snapshots]
+keep = 3                 # pre-upgrade snapshots kept per guest
+
+[notify]
+# ntfy topic for `glowup --notify` (a daily summary from cron). Leave empty for none.
+# ntfy_url = "https://ntfy.sh/my-secret-topic"
+# ntfy_token = ""        # or set GLOWUP_NTFY_TOKEN
+# page_url = "https://glowup.example.com"   # linked from the notification
+
+[web]
+# check_every_hours = 6  # background check for updates; 0 = off. Each check asks the registries about every image.
+# allow_ips = ["127.0.0.1", "192.168.1.5"]  # only these addresses (e.g. your reverse proxy); empty = anyone
+# username = "admin"     # login for the page (or GLOWUP_USERNAME / GLOWUP_PASSWORD)
+# password = ""
