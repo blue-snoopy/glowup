@@ -21,7 +21,7 @@ Settings: $GLOWUP_CONFIG (default ~/.config/glowup/config.toml). See config.exam
 import concurrent.futures as cf
 import json, os, re, shlex, subprocess, sys, time, tomllib
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 
 # ---------------------------------------------------------------- settings
 CONFIG = os.path.expanduser(os.environ.get("GLOWUP_CONFIG", "~/.config/glowup/config.toml"))
@@ -260,6 +260,12 @@ CHECK = r'''S=$({c} ps --services --status running | xargs)
 for id in $({c} ps -q $S); do
   n=$(docker inspect -f '{{{{.Name}}}}' $id | tr -d /); img=$(docker inspect -f '{{{{.Config.Image}}}}' $id)
   run=$(docker inspect -f '{{{{.Image}}}}' $id); new=$(docker image inspect -f '{{{{.Id}}}}' "$img" 2>/dev/null)
+  # containerd image store: a container can record the platform image's id while the tag's id is the
+  # multi-arch index, so equal images get different ids. Same creation time + layers = same image.
+  if [ -n "$new" ] && [ "$run" != "$new" ]; then
+    fp='{{{{.Created}}}} {{{{.RootFS.Layers}}}}'
+    [ "$(docker image inspect -f "$fp" "$run" 2>/dev/null)" = "$(docker image inspect -f "$fp" "$img" 2>/dev/null)" ] && new=$run
+  fi
   rv=$(docker inspect -f '{{{{index .Config.Labels "org.opencontainers.image.version"}}}}' $id 2>/dev/null)
   nv=$(docker image inspect -f '{{{{index .Config.Labels "org.opencontainers.image.version"}}}}' "$img" 2>/dev/null)
   echo "$n|$img|$run|$new|$rv|$nv"
